@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dice of Destiny - Firebase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 105, 180, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(138, 43, 226, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 191, 255, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 60% 60%, rgba(50, 205, 50, 0.3) 0%, transparent 50%);
+            animation: floatBubbles 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes floatBubbles {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(10px, -10px) scale(1.1); }
+            50% { transform: translate(-10px, 10px) scale(0.9); }
+            75% { transform: translate(15px, 5px) scale(1.05); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.5), 0 0 80px rgba(255, 215, 0, 0.3);
+            background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700, #ffed4e);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite, float 3s ease-in-out infinite;
+            letter-spacing: 2px;
+            font-weight: 900;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            color: #f0f0f0;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-weight: 500;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Continue with previous styles from dice-of-destiny.html... */
+        /* Rules Section */
+        .rules-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .rules-section h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #ffd700;
+            text-align: center;
+        }
+
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .rule-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 2px solid;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .rule-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+        }
+
+        .rule-card:hover::before {
+            left: 100%;
+        }
+
+        .rule-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .rule-card.green { 
+            border-color: #4ade80;
+            box-shadow: 0 10px 30px rgba(74, 222, 128, 0.2);
+        }
+        .rule-card.green:hover { box-shadow: 0 20px 40px rgba(74, 222, 128, 0.4); }
+
+        .rule-card.blue { 
+            border-color: #60a5fa;
+            box-shadow: 0 10px 30px rgba(96, 165, 250, 0.2);
+        }
+        .rule-card.blue:hover { box-shadow: 0 20px 40px rgba(96, 165, 250, 0.4); }
+
+        .rule-card.yellow { 
+            border-color: #fbbf24;
+            box-shadow: 0 10px 30px rgba(251, 191, 36, 0.2);
+        }
+        .rule-card.yellow:hover { box-shadow: 0 20px 40px rgba(251, 191, 36, 0.4); }
+
+        .rule-card.red { 
+            border-color: #ef4444;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2);
+        }
+        .rule-card.red:hover { box-shadow: 0 20px 40px rgba(239, 68, 68, 0.4); }
+
+        .rule-card h3 {
+            margin-bottom: 0.8rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .rule-card p {
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        /* Lot Section */
+        .lot-section {
+            margin: 3rem 0;
+        }
+        .lot-section p{
+            font-size: 12px;
+        }
+        .lot-section h2 {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 3rem;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .lots-container {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            perspective: 1000px;
+        }
+
+        .lot-box {
+            width: 240px;
+            height: 280px;
+            border-radius: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .lot-box:hover {
+            transform: translateY(-20px) scale(1.08) rotateX(5deg);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .lot-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 20px 60px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .lot-green:hover {
+            box-shadow: 0 30px 80px rgba(16, 185, 129, 0.6), 0 0 100px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .lot-yellow {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 20px 60px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .lot-yellow:hover {
+            box-shadow: 0 30px 80px rgba(245, 158, 11, 0.6), 0 0 100px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .lot-red {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            box-shadow: 0 20px 60px rgba(220, 38, 38, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .lot-red:hover {
+            box-shadow: 0 30px 80px rgba(220, 38, 38, 0.6), 0 0 100px rgba(220, 38, 38, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .lot-box h3 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .lot-box p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .lot-box p:last-child {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            opacity: 0.9;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        /* Modal styles - keeping all previous modal, option, and animation styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalSlideIn 0.3s ease-out;
+            position: relative;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .question-content h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #ffd700;
+        }
+
+        .question-image {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            user-select: none;
+            position: relative;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(10px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .option:active {
+            transform: translateX(10px) scale(0.98);
+        }
+
+        .option.correct {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.4), rgba(5, 150, 105, 0.6));
+            border: 3px solid #10b981;
+            animation: correctReveal 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            cursor: default !important;
+        }
+
+        .option.correct::before {
+            content: '✓';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: #10b981;
+            animation: checkPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes correctReveal {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes checkPop {
+            0% { transform: translateY(-50%) scale(0); opacity: 0; }
+            50% { transform: translateY(-50%) scale(1.3); }
+            100% { transform: translateY(-50%) scale(1); opacity: 1; }
+        }
+
+        .true-false-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tf-btn {
+            flex: 1;
+            padding: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #fff;
+        }
+
+        .tf-true {
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+        }
+
+        .tf-false {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .tf-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .tf-btn.correct {
+            animation: correctReveal 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 40px rgba(16, 185, 129, 0.8), inset 0 0 30px rgba(255, 255, 255, 0.3);
+            border: 3px solid #10b981;
+        }
+
+        /* Reset Button */
+        .reset-section {
+            text-align: center;
+            margin: 3rem 0;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(239, 68, 68, 0.5);
+        }
+
+        .reset-btn:active {
+            transform: translateY(-2px);
+        }
+        .dicemove{
+        
+        }
+        .dice1{
+            position: absolute;
+            top: 100px;
+            left: 210px;
+            font-size: 1.6rem;
+            animation: gradientShift 3s ease infinite, float 3s ease-in-out infinite;
+            
+        }
+        .dice2{
+            position: absolute;
+            top: 100px;
+            right: 210px;
+            font-size: 1.6rem;
+            animation: gradientShift 3s ease infinite, float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- <nav>
+        <div class="logo">🎲 Dice of Destiny</div>
+        <ul class="nav-links">
+            <li><a href="#" id="homeLink">Home</a></li>
+        </ul>
+    </nav> -->
+
+    <div class="container" id="homeSection">
+        <div class="hero">
+            <h1>DICE OF DESTINY</h1>
+            <p>Roll the Dice, Answer the Challenge, Conquer Your Destiny!</p>
+        </div>
+        <div class="dicemove">
+            <div class="dice1">
+                <h1>🎲</h1>
+            </div>
+            <div class="dice2">
+                <h1>🎲</h1>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <p>🔄 Loading questions from Firebase...</p>
+        </div>
+
+        <div class="hidden" id="gameContent">
+            <div class="rules-section">
+                <h2>📜 Game Rules</h2>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 1rem; padding-left: 2rem; position: relative;">
+                        <span style="position: absolute; left: 0;">👥</span> Each team consists of two participants
+                    </li>
+                    <li style="margin-bottom: 1rem; padding-left: 2rem; position: relative;">
+                        <span style="position: absolute; left: 0;">🎲</span> Teams take turns to roll the dice and move on the board
+                    </li>
+                    <li style="margin-bottom: 1rem; padding-left: 2rem; position: relative;">
+                        <span style="position: absolute; left: 0;">🎯</span> One question will be asked in each zone
+                    </li>
+                </ul>
+
+                <div class="rules-grid">
+                    <div class="rule-card green">
+                        <h3>🟢 Green Zone</h3>
+                        <p><strong>Image-Based Questions</strong></p>
+                        <p>Correct answer → Move 1 step forward</p>
+                    </div>
+                    <div class="rule-card blue">
+                        <h3>🔵 Blue Zone</h3>
+                        <p><strong>Special Zone</strong></p>
+                        <p>Next turn will be skipped</p>
+                    </div>
+                    <div class="rule-card yellow">
+                        <h3>🟡 Yellow Zone</h3>
+                        <p><strong>True or False</strong></p>
+                        <p>Wrong answer → Move 2 steps backward</p>
+                    </div>
+                    <div class="rule-card red">
+                        <h3>🔴 Red Zone - DANGER!</h3>
+                        <p><strong>Multiple Choice</strong></p>
+                        <p>Wrong answer → ELIMINATION</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lot-section">
+                <h2> Pick Your Lot!</h2>
+                <div class="lots-container">
+                    <div class="lot-box lot-green" onclick="drawLot('green')">
+                        <h3>🟢</h3>
+                        <p>Green Lot</p>
+                        <!-- <p style="font-size: 0.8rem; margin-top: 0.5rem;">Image Questions</p> -->
+                    </div>
+                    <div class="lot-box lot-yellow" onclick="drawLot('yellow')">
+                        <h3>🟡</h3>
+                        <p>Yellow Lot</p>
+                        <!-- <p style="font-size: 0.8rem; margin-top: 0.5rem;">True or False</p> -->
+                    </div>
+                    <div class="lot-box lot-red" onclick="drawLot('red')">
+                        <h3>🔴</h3>
+                        <p>Red Lot</p>
+                        <!-- <p style="font-size: 0.8rem; margin-top: 0.5rem;">Multiple Choice</p> -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reset Section -->
+            <div class="reset-section">
+                <button class="reset-btn" onclick="resetUsedQuestions()">
+                    🔄 Reset Questions
+                </button>
+                <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">
+                    Click to reset all used questions and start fresh
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question Modal -->
+    <div class="modal" id="questionModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <div class="question-content" id="questionContent"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+    <script>
+        // 🔥 FIREBASE CONFIGURATION
+        // TODO: Replace with your Firebase config
+       const firebaseConfig = {
+  apiKey: "AIzaSyBHKzTdSaT-AM7e-peMsZdp063xWRiNvWc",
+  authDomain: "dice-of-destiny-5867b.firebaseapp.com",
+  projectId: "dice-of-destiny-5867b",
+  storageBucket: "dice-of-destiny-5867b.firebasestorage.app",
+  messagingSenderId: "555347184148",
+  appId: "1:555347184148:web:9ea11cf5a7faad183bf501",
+  measurementId: "G-F5E2WBZ96E"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // Data Storage
+        let greenQuestions = [];
+        let yellowQuestions = [];
+        let redQuestions = [];
+        let usedQuestions = {
+            green: [],
+            yellow: [],
+            red: []
+        };
+        let currentQuestion = null;
+        let currentZone = null;
+        let sessionId = 'session_' + Date.now();
+
+        // Helper function to get image URL
+        async function getImageUrl(imageUrlOrPath) {
+            if (!imageUrlOrPath) {
+                console.warn('No image URL provided');
+                return null;
+            }
+            
+            console.log('Getting image URL for:', imageUrlOrPath);
+            
+            // If it's already a full URL (starts with http), return it
+            if (imageUrlOrPath.startsWith('http://') || imageUrlOrPath.startsWith('https://')) {
+                console.log('Using direct URL:', imageUrlOrPath);
+                return imageUrlOrPath;
+            }
+            
+            // If it's a Firebase Storage path, get the download URL
+            try {
+                console.log('Attempting to get Firebase Storage URL for path:', imageUrlOrPath);
+                const storageRef = storage.ref(imageUrlOrPath);
+                const downloadUrl = await storageRef.getDownloadURL();
+                console.log('Firebase Storage URL retrieved:', downloadUrl);
+                return downloadUrl;
+            } catch (error) {
+                console.error('Error getting Firebase Storage URL:', error);
+                console.log('Falling back to original path:', imageUrlOrPath);
+                return imageUrlOrPath; // Return original path as fallback
+            }
+        }
+
+        // Load questions from Firebase
+        async function loadQuestions() {
+            try {
+                // Load green questions
+                const greenSnapshot = await db.collection('green_questions')
+                    .where('isActive', '==', true)
+                    .get();
+                greenQuestions = greenSnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+
+                // Load yellow questions
+                const yellowSnapshot = await db.collection('yellow_questions')
+                    .where('isActive', '==', true)
+                    .get();
+                yellowQuestions = yellowSnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+
+                // Load red questions
+                const redSnapshot = await db.collection('red_questions')
+                    .where('isActive', '==', true)
+                    .get();
+                redQuestions = redSnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+
+                // Load used questions for this session
+                const usedDoc = await db.collection('used_questions').doc(sessionId).get();
+                if (usedDoc.exists) {
+                    usedQuestions = usedDoc.data();
+                } else {
+                    usedQuestions = { green: [], yellow: [], red: [] };
+                }
+
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('gameContent').classList.remove('hidden');
+
+                console.log(`Loaded ${greenQuestions.length} green, ${yellowQuestions.length} yellow, ${redQuestions.length} red questions`);
+
+            } catch (error) {
+                console.error("Error loading questions:", error);
+                document.getElementById('loading').innerHTML = `
+                    <p style="color: #ef4444;">❌ Error loading questions from Firebase</p>
+                    <p style="font-size: 0.9rem; margin-top: 1rem;">Please check your Firebase configuration</p>
+                `;
+            }
+        }
+
+        // Draw Lot Function
+        function drawLot(zone) {
+            let questions, zoneName;
+            
+            if (zone === 'green') {
+                questions = greenQuestions;
+                zoneName = 'Green Zone';
+            } else if (zone === 'yellow') {
+                questions = yellowQuestions;
+                zoneName = 'Yellow Zone';
+            } else if (zone === 'red') {
+                questions = redQuestions;
+                zoneName = 'Red Zone';
+            }
+
+            if (questions.length === 0) {
+                alert(`No questions available for ${zoneName}. Please add questions in Firebase.`);
+                return;
+            }
+
+            // Get available questions (not used)
+            const availableQuestions = questions.filter(q => !usedQuestions[zone].includes(q.id));
+            
+            if (availableQuestions.length === 0) {
+                alert(`All questions in ${zoneName} have been used!`);
+                return;
+            }
+
+            // Pick random question
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            currentQuestion = availableQuestions[randomIndex];
+            currentZone = zone;
+
+            // Mark as used in Firebase
+            usedQuestions[zone].push(currentQuestion.id);
+            db.collection('used_questions').doc(sessionId).set(usedQuestions);
+
+            // Display question
+            displayQuestion(zone);
+        }
+
+        async function displayQuestion(zone) {
+            const modal = document.getElementById('questionModal');
+            const content = document.getElementById('questionContent');
+            
+            let html = '';
+
+            if (zone === 'green') {
+                // Check if question has image (image-based) or not (text-based)
+                if (currentQuestion.imageUrl) {
+                    // Show loading state first
+                    content.innerHTML = `
+                        <h3>${currentQuestion.question}</h3>
+                        <div style="margin: 1.5rem 0; text-align: center; padding: 3rem;">
+                            <p style="font-size: 1.2rem;">🔄 Loading image...</p>
+                        </div>
+                    `;
+                    modal.classList.add('active');
+                    
+                    // Get the proper image URL
+                    const imageUrl = await getImageUrl(currentQuestion.imageUrl);
+                    
+                    console.log('Loading image from:', imageUrl); // Debug log
+                    
+                    // Image-based question
+                    html = `
+                        <h3>${currentQuestion.question}</h3>
+                        <div style="margin: 1.5rem 0; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); background: rgba(255, 255, 255, 0.05);">
+                            <img id="questionImage" src="${imageUrl}" 
+                                 style="width: 100%; height: auto; max-height: 400px; object-fit: contain; cursor: pointer; display: block;" 
+                                 onclick="revealGreenAnswer()"
+                                 onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=&quot;padding: 3rem; text-align: center;&quot;><p style=&quot;color: #ef4444; font-size: 1.1rem;&quot;>❌ Image failed to load</p><p style=&quot;font-size: 0.9rem; margin-top: 1rem; opacity: 0.8;&quot;>URL: ${imageUrl.substring(0, 50)}...</p><button onclick=&quot;revealGreenAnswer()&quot; style=&quot;margin-top: 1rem; padding: 0.8rem 2rem; background: #10b981; color: white; border: none; border-radius: 8px; cursor: pointer;&quot;>Show Answer Anyway</button></div>';">
+                        </div>
+                        <p style="margin-top: 1rem; font-size: 1.1rem; opacity: 0.9; text-align: center;">Click the image to reveal the answer</p>
+                        <div id="greenAnswer"></div>
+                    `;
+                } else {
+                    // Text-based question (no image)
+                    html = `
+                        <h3>${currentQuestion.question}</h3>
+                        <p style="margin: 2rem 0; font-size: 1.1rem; opacity: 0.9; text-align: center; padding: 2rem; background: rgba(255, 255, 255, 0.1); border-radius: 15px;">
+                            Click below to reveal the answer
+                        </p>
+                        <button onclick="revealGreenAnswer()" 
+                                style="width: 100%; padding: 1.2rem; background: linear-gradient(135deg, #10b981, #059669); 
+                                       color: white; border: none; border-radius: 10px; font-size: 1.1rem; 
+                                       font-weight: bold; cursor: pointer; transition: all 0.3s;"
+                                onmouseover="this.style.transform='scale(1.05)'" 
+                                onmouseout="this.style.transform='scale(1)'">
+                            🔍 Reveal Answer
+                        </button>
+                        <div id="greenAnswer"></div>
+                    `;
+                }
+            } else if (zone === 'yellow') {
+                html = `
+                    <h3>${currentQuestion.question}</h3>
+                    <div class="true-false-buttons">
+                        <button class="tf-btn tf-true" onclick="checkTrueFalse(true)">TRUE</button>
+                        <button class="tf-btn tf-false" onclick="checkTrueFalse(false)">FALSE</button>
+                    </div>
+                `;
+            } else if (zone === 'red') {
+                html = `
+                    <h3>${currentQuestion.question}</h3>
+                    <div class="options" id="mcqOptions">
+                        ${currentQuestion.options.map((option, index) => `
+                            <div class="option" data-index="${index}">${option}</div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            content.innerHTML = html;
+            modal.classList.add('active');
+            
+            // Add event listeners for red zone options AFTER rendering
+            if (zone === 'red') {
+                setTimeout(() => {
+                    const optionElements = document.querySelectorAll('#mcqOptions .option');
+                    optionElements.forEach((optionEl) => {
+                        optionEl.addEventListener('click', function() {
+                            const index = parseInt(this.getAttribute('data-index'));
+                            checkMCQ(index);
+                        });
+                    });
+                }, 100); // Small delay to ensure DOM is ready
+            }
+        }
+
+        function revealGreenAnswer() {
+            const answerDiv = document.getElementById('greenAnswer');
+            if (!answerDiv.innerHTML) {
+                answerDiv.innerHTML = `
+                    <div class="option correct" style="margin-top: 2rem; font-size: 1.3rem; text-align: center; padding: 1.5rem;">
+                        ✓ Correct Answer: ${currentQuestion.answer}
+                    </div>
+                `;
+                createParticles(answerDiv.querySelector('.option.correct'));
+            }
+        }
+
+        function checkTrueFalse(answer) {
+            const buttons = document.querySelectorAll('.tf-btn');
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+
+            const correctBtn = currentQuestion.answer === true ? 
+                document.querySelector('.tf-true') : 
+                document.querySelector('.tf-false');
+
+            correctBtn.classList.add('correct');
+            createParticles(correctBtn);
+        }
+
+        function checkMCQ(selectedIndex) {
+            const options = document.querySelectorAll('#mcqOptions .option');
+            
+            // Prevent double-clicking
+            if (options[0].style.pointerEvents === 'none') {
+                return; // Already answered
+            }
+            
+            // Disable all options immediately
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                opt.style.cursor = 'not-allowed';
+            });
+
+            const correctIndex = currentQuestion.correctIndex;
+            
+            // Highlight the correct answer
+            if (options[correctIndex]) {
+                options[correctIndex].classList.add('correct');
+                createParticles(options[correctIndex]);
+            } else {
+                console.error('Correct index out of bounds:', correctIndex, 'Total options:', options.length);
+            }
+        }
+
+        function createParticles(element) {
+            const colors = ['#10b981', '#34d399', '#6ee7b7', '#ffd700', '#ffed4e'];
+            const rect = element.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.left = centerX + 'px';
+                particle.style.top = centerY + 'px';
+                particle.style.width = Math.random() * 10 + 5 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.borderRadius = '50%';
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '9999';
+                
+                const angle = (Math.PI * 2 * i) / 30;
+                const velocity = Math.random() * 3 + 2;
+                const tx = Math.cos(angle) * velocity * 50;
+                const ty = Math.sin(angle) * velocity * 50;
+                
+                particle.style.animation = `particle-burst 1s ease-out forwards`;
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 1000);
+            }
+            
+            if (!document.querySelector('#particle-animation')) {
+                const style = document.createElement('style');
+                style.id = 'particle-animation';
+                style.textContent = `
+                    @keyframes particle-burst {
+                        to {
+                            transform: translate(var(--tx), var(--ty));
+                            opacity: 0;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('questionModal').classList.remove('active');
+            currentQuestion = null;
+            currentZone = null;
+        }
+
+        // Reset Used Questions Function
+        async function resetUsedQuestions() {
+            if (confirm('Are you sure you want to reset all used questions? This will make all questions available again.')) {
+                try {
+                    // Reset local usedQuestions
+                    usedQuestions = { green: [], yellow: [], red: [] };
+                    
+                    // Update Firebase
+                    await db.collection('used_questions').doc(sessionId).set(usedQuestions);
+                    
+                    alert('✅ All questions have been reset! You can now use all questions again.');
+                    
+                    console.log('Questions reset successfully');
+                } catch (error) {
+                    console.error('Error resetting questions:', error);
+                    alert('❌ Error resetting questions. Please try again.');
+                }
+            }
+        }
+
+        // Initialize
+        loadQuestions();
+    </script>
+</body>
+</html>
